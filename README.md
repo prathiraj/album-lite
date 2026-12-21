@@ -28,6 +28,22 @@ npm install
 npm start
 ```
 
+### Optional: build the native C++ / Qt 6 app
+
+A native desktop port is available in [`native/`](native/). It uses C++20 and Qt 6,
+with a native `.album` project format, file menus, recovery copies, and PDF export.
+
+```sh
+cmake -S native -B native/build -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/gcc_64
+cmake --build native/build -j
+ctest --test-dir native/build --output-on-failure
+./native/build/album-lite
+```
+
+On Linux, Qt 6 is required for the full app. Without Qt 6, CMake builds and tests the
+Qt-free layout core only. See [`native/README.md`](native/README.md) for project behavior
+and testing details.
+
 > **If `npm install` fails**, you're probably on a machine pointed at a private registry.
 > `npm config get registry` should be `https://registry.npmjs.org/`. Fix it for this
 > project only with `npm config set registry https://registry.npmjs.org/ --location project`,
@@ -91,6 +107,7 @@ No canvas, no compositing, no image library, no dependencies.
 | `style.css` | Screen styles plus the `@media print` rules that make export work. |
 | `main.js`, `preload.js` | Optional Electron shell. Absent when running from `file://`. |
 | `test.js` | Checks for `layout.js`. |
+| `native/` | Native C++20 / Qt 6 port of the app. |
 
 `app.js` detects the shell with `const IS_APP = !!window.api` and branches in exactly two
 places — file paths and export. Everything else is one code path.
@@ -106,6 +123,17 @@ logic, so it's the only file with tests — they caught two genuine bugs (a miss
 landscape-leaning 5-up template, and a 6-up set with no portrait option). Keep that bar: if
 you add templates, the existing no-overlap and "portrait sets choose narrower slots than
 landscape sets" checks will police them for free.
+
+For the native C++ version, build and run its test suite with:
+
+```sh
+cmake -S native -B native/build
+cmake --build native/build -j
+ctest --test-dir native/build --output-on-failure
+```
+
+Add `-DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/gcc_64` when configuring if Qt 6 is not found
+automatically.
 
 **Adding a page size** — one row in `PAGE_SIZES`. **Adding a layout** — one array of
 `r(x, y, w, h)` rects in `TEMPLATES[n]`, coordinates as fractions of the *spread* (two

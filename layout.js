@@ -9,6 +9,7 @@ const PAGE_SIZES = [
   { name: '12 x 9 in', w: 12, h: 9 },
   { name: '10 x 7 in', w: 10, h: 7 },
   { name: 'A4 portrait', w: 8.27, h: 11.69 },
+  { name: 'A4 landscape', w: 11.69, h: 8.27 },
 ];
 
 const r = (x, y, w, h) => ({ x, y, w, h });
