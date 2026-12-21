@@ -16,6 +16,13 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => app.quit());
 
+// Raw bytes of an imported photo, so the renderer can build thumbnails without a tainted canvas.
+const IMAGE_EXT = /\.(jpe?g|png|webp|gif|bmp|avif|tiff?|heic|heif)$/i;
+ipcMain.handle('read-file', async (_e, filePath) => {
+  if (typeof filePath !== 'string' || !IMAGE_EXT.test(filePath)) throw new Error('Not an image path');
+  return fs.readFile(filePath);
+});
+
 // ponytail: export = print the live DOM to PDF. Print CSS hides the UI and sizes each
 // spread via @page, so images embed at full source resolution with zero compositing code.
 ipcMain.handle('export-pdf', async (_e, { suggestedName }) => {
